@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopee - Toko Jeans Aping 😎</title>
+    <style>
+        body { font-family: 'Comic Sans MS', cursive, sans-serif; margin: 0; padding: 0; background: radial-gradient(circle, #ffeaa7 0%, #fab1a0 100%); color: #333; }
+        header { background-color: #fff; border-bottom: 1px solid #e0e0e0; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border-radius: 0 0 20px 20px; }
+        .logo { font-size: 24px; font-weight: bold; color: #ff5722; }
+        .search-bar { flex: 1; margin: 0 20px; display: flex; }
+        .search-bar input { flex: 1; padding: 8px; border: 2px solid #ffd700; border-radius: 20px 0 0 20px; background: #fffacd; }
+        .search-bar button { padding: 8px 12px; background-color: #ff5722; color: white; border: none; border-radius: 0 20px 20px 0; cursor: pointer; animation: wiggle 1s infinite; }
+        @keyframes wiggle { 0%, 7% { transform: rotateZ(0); } 15% { transform: rotateZ(-15deg); } 20% { transform: rotateZ(10deg); } 25% { transform: rotateZ(-10deg); } 30% { transform: rotateZ(6deg); } 35% { transform: rotateZ(-4deg); } 40%, 100% { transform: rotateZ(0); } }
+        .nav-icons { display: flex; align-items: center; }
+        .nav-icons a { margin: 0 10px; color: #333; text-decoration: none; cursor: pointer; }
+        .cart-icon { position: relative; }
+        .cart-count { position: absolute; top: -5px; right: -5px; background: #ff5722; color: white; border-radius: 50%; padding: 2px 6px; font-size: 12px; }
+        .banner { background: linear-gradient(90deg, #ff9ff3, #feca57); color: white; text-align: center; padding: 20px; font-size: 18px; font-weight: bold; border-radius: 20px; margin: 20px auto; max-width: 1200px; animation: confetti 2s ease-in-out infinite; }
+        @keyframes confetti { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; max-width: 1200px; margin: 20px auto; }
+        .product { background: white; border: 2px solid #ffd700; border-radius: 20px; overflow: hidden; box-shadow: 0 4px 8px rgba(0,0,0,0.2); transition: transform 0.3s; position: relative; }
+        .product:hover { transform: scale(1.05); animation: bounce 0.5s; }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px); } 60% { transform: translateY(-5px); } }
+        .product img { width: 100%; height: 200px; object-fit: cover; border-radius: 15px 15px 0 0; }
+        .sticker { position: absolute; top: 10px; left: 10px; background: #ff9ff3; color: white; padding: 5px; border-radius: 50%; font-size: 20px; }
+        .product-info { padding: 15px; text-align: center; }
+        .product-title { font-size: 16px; margin: 0; color: #ff5722; }
+        .product-price { color: #ff5722; font-size: 18px; font-weight: bold; margin: 5px 0; }
+        .product-discount { text-decoration: line-through; color: #999; font-size: 14px; }
+        .rating { color: #ffd700; font-size: 14px; }
+        .btn-container { display: flex; gap: 5px; justify-content: center; }
+        .btn-cart { background-color: #4CAF50; color: white; border: none; padding: 8px; flex: 1; cursor: pointer; border-radius: 10px; font-weight: bold; font-family: 'Comic Sans MS', cursive; }
+        .btn-cart:hover { background-color: #45a049; }
+        .btn-buy { background-color: #ff5722; color: white; border: none; padding: 8px; flex: 1; cursor: pointer; border-radius: 10px; font-weight: bold; font-family: 'Comic Sans MS', cursive; }
+        .btn-buy:hover { background-color: #e64a19; animation: wiggle 0.5s; }
+        .payment { text-align: center; margin: 20px 0; background: #fffacd; padding: 20px; border-radius: 20px; max-width: 1200px; margin: 20px auto; }
+        .payment img { width: 50px; margin: 0 10px; border-radius: 10px; }
+        footer { background-color: #333; color: white; padding: 20px; text-align: center; border-radius: 20px 20px 0 0; }
+        footer a { color: #ff5722; text-decoration: none; margin: 0 10px; }
+        /* Modal Styles */
+        .modal { display: none; position: fixed; z-index: 1; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4); }
+        .modal-content { background-color: #fff; margin: 15% auto; padding: 20px; border: 1px solid #888; width: 80%; max-width: 500px; border-radius: 20px; text-align: center; }
+        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close:hover { color: black; }
+        .cart-item { display: flex; justify-content: space-between; margin: 10px 0; }
+        .checkout-btn { background-color: #ff5722; color: white; border: none; padding: 10px; margin: 5px; cursor: pointer; border-radius: 10px; }
+        .checkout-btn:hover { background-color: #e64a19; }
+    </style>
+</head>
+<!-- MODAL KERANJANG -->
+<div id="cartModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeCart()">&times;</span>
+    <h2>Keranjang 🛒</h2>
+
+    <div id="cartItems"></div>
+
+    <p><b>Total: Rp <span id="totalPrice">0</span></b></p>
+
+    <!-- PILIH PEMBAYARAN -->
+    <button class="checkout-btn" onclick="pay('DANA')">Bayar DANA</button>
+    <button class="checkout-btn" onclick="pay('ShopeePay')">Bayar ShopeePay</button>
+    <button class="checkout-btn" onclick="pay('COD')">Bayar COD</button>
+  </div>
+</div>
+
+<script>
+let cart = [];
+let total = 0;
+
+function addToCart(nama, harga) {
+  cart.push({ nama, harga });
+  document.getElementById("cart-counter").innerText = cart.length;
+}
+
+function buyNow(nama, harga) {
+  cart = [{ nama, harga }];
+  document.getElementById("cart-counter").innerText = 1;
+  openCart();
+}
+
+function openCart() {
+  const cartItems = document.getElementById("cartItems");
+  cartItems.innerHTML = "";
+  total = 0;
+
+  cart.forEach(item => {
+    total += item.harga;
+    cartItems.innerHTML += `
+      <div class="cart-item">
+        <span>${item.nama}</span>
+        <span>Rp ${item.harga}</span>
+      </div>
+    `;
+  });
+
+  document.getElementById("totalPrice").innerText = total;
+  document.getElementById("cartModal").style.display = "block";
+}
+
+function closeCart() {
+  document.getElementById("cartModal").style.display = "none";
+}
+
+function pay(method) {
+  let pesan = "Halo kak, saya mau pesan:%0A";
+  cart.forEach(item => {
+    pesan += "- " + item.nama + " Rp " + item.harga + "%0A";
+  });
+  pesan += "%0ATotal: Rp " + total;
+  pesan += "%0APembayaran: " + method;
+
+  // GANTI nomor WA kamu
+  window.open("https://wa.me/6283192958384?text=" + pesan, "_blank");
+}
+</script>
+
+<body>
+    <header>
+        <div class="logo">Aping Jeans 👖</div>
+        <div class="search-bar">
+            <input type="text" placeholder="Cari celana lucu 😜">
+            <button>Cari 🎉</button>
+        </div>
+        <div class="nav-icons">
+            <a href="#">Promo</a>
+            <a href="#" class="cart-icon" onclick="openCart()">Keranjang 🛒 <span class="cart-count" id="cart-counter">0</span></a>
+        </div>
+    </header>
+
+    <div class="banner">
+        FLASH SALE! Celana Kekinian Diskon Gila! 🎊👖😍 Terbatas Waktu! 🚀
+    </div>
+
+    <div class="products">
+        <div class="product">
+            <img src="bagy jeans.jpg" alt="Bagy Jeans">
+            <div class="sticker">🔥</div>
+            <div class="product-info">
+                <h4 class="product-title">Bagy Jeans 😎</h4>
+                <p class="product-price">Rp 250.000 <span class="product-discount">Rp 300.000</span></p>
+                <p class="rating">★★★★☆ (4.9)</p>
+                <div class="btn-container">
+                    <button class="btn-cart" onclick="addToCart('Bagy Jeans 😎', 250000)">Masukkan Keranjang 🛒</button>
+                    <button class="btn-buy" onclick="buyNow('Bagy Jeans 😎', 250000)">Beli Sekarang! 🎉</button>
+                </div>
+            </div>
+        </div>
+        <div class="product">
+            <img src="training.jpg" alt="Training/Celana Olahraga">
+            <div class="sticker">🏃</div>
+            <div class="product-info">
+                <h4 class="product-title">Training/Celana Olahraga 🏃‍♂️</h4>
+                <p class="product-price">Rp 90.000 <span class="product-discount">Rp 120.000</span></p>
+                <p class="rating">★★★★★ (5.0)</p>
+                <div class="btn-container">
+                    <button class="btn-cart" onclick="addToCart('Training/Celana Olahraga 🏃‍♂️', 90000)">Masukkan Keranjang 🛒</button>
+                    <button class="btn-buy" onclick="buyNow('Training/Celana Olahraga 🏃‍♂️', 90000)">Beli Sekarang! 🎉</button>
+                </div>
+            </div>
+        </div>
+        <div class="product">
+            <img src="jogger.jpg" alt="Jogger">
+            <div class="sticker">😴</div>
+            <div class="product-info">
+                <h4 class="product-title">Jogger 😴</h4>
+                <p class="product-price">Rp 75.000 <span class="product-discount">Rp 100.000</span></p>
+                <p class="rating">★★★★☆ (4.7)</p>
+                <div class="btn-container">
+                    <button class="btn-cart" onclick="addToCart('Jogger 😴', 75000)">Masukkan Keranjang 🛒</button>
+                    <button class="btn-buy" onclick="buyNow('Jogger 😴', 75000)">Beli Sekarang! 🎉</button>
+                </div>
+            </div>
+        </div>
+        <div class="product">
+            <img src="cargo.jpg" alt="Cargo">
+            <div class="sticker">🎒</div>
+            <div class="product-info">
+                <h4 class="product-title">Cargo 🎒</h4>
+                <p class="product-price">Rp 115.000 <span class="product-discount">Rp 150.000</span></p>
+                <p class="rating">★★★★☆ (4.8)</p>
+                <div class="btn-container">
+                    <button class="btn-cart" onclick="addToCart('Cargo 🎒', 115000)">Masukkan Keranjang 🛒</button>
+                    <button class="btn-buy" onclick="buyNow('Cargo 🎒', 115000)">Beli Sekarang! 🎉</button>
+                </div>
+            </div>
+        </div>
+        <div class="product">
+            <img src="jeans.jpg" alt="Jeans">
+            <div class="sticker">👖</div>
+            <div class="product-info">
+                <h4 class="product-title">Jeans 👖</h4>
+                <p class="product-price">Rp 150.000 <span class="product-discount">Rp 200.000</span></p>
+                <p class="rating">★★★★★ (4.8)</p>
+                <div class="btn-container">
+                    <button class="btn-cart" onclick="addToCart('Jeans 👖', 150000)">Masukkan Keranjang 🛒</button>
+                    <button class="btn-buy" onclick="buyNow('Jeans 👖', 150000)">Beli Sekarang! 🎉</button>
+                </div>
+            </div>
+        </div>
+        <div class="product">
+            <img src="Bermuda Denim Mens Short .jpg" alt="Bermuda Denim Mens Short">
+            <div class="sticker">🏖️</div>
+            <div class="product-info">
+                <h4 class="product-title">Bermuda Denim Mens Short 🏖️</h4>
+                <p class="product-price">Rp 175.000 <span class="product-discount">Rp 220.000</span></p>
+                <p class="rating">★★★★☆ (4.7)</p>
+                <div class="btn-container">
+                    <button class="btn-cart" onclick="addToCart('Bermuda Denim Mens Short 🏖️', 175000)">Masukkan Keranjang 🛒</button>
+                    <button class="btn-buy" onclick="buyNow('Bermuda Denim Mens Short 🏖️', 175000)">Beli Sekarang! 🎉</button>
+                </div>
+            </div>
+        </div>
+        <div class="product">
+            <img src="overal.jpg" alt="Overal Jeans">
+            <div class="sticker">👷</div>
+            <div class="product-info">
+                <h4 class="product-title">Overal Jeans 👷</h4>
+                <p class="product-price">Rp 165.000 <span class="product-discount">Rp 200.000</span></p>
+                <p class="rating">★★★★☆ (4.8)</p>
+                <div class="btn-container">
+                    <button class="btn-cart" onclick="addToCart('Overal Jeans 👷', 165000)">Masukkan Keranjang 🛒</button>
+                    <button class="btn-buy" onclick="buyNow('Overal Jeans 👷', 165000)">Beli Sekarang! 🎉</button>
+                </div>
+            </div>
+        </div>
+        <div class="product">
+            <img src="cutbray.jpg" alt="Cutbray">
+            <div class="sticker">✂️</div>
+            <div class="product-info">
+                <h4 class="product-title">Cutbray ✂️</h4>
+                <p class="product-price">Rp 135.000 <span class="product-discount">Rp 170.000</span></p>
+                <p class="rating">★★★★★ (4.9)</p>
+                <div class="btn-container">
+                    <button class="btn-cart" onclick="addToCart('Cutbray ✂️', 135000)">Masukkan Keranjang 🛒</button>
+                    <button class="btn-buy" onclick="buyNow('Cutbray ✂️', 135000)">Beli Sekarang! 🎉</button>
+                </div>
+            </div>
+        </div>
+        <div class="product">
+            <img src="forma wanita.jpg" alt="Celana Formal Wanita">
+            <div class="sticker">👩</div>
+            <div class="product-info">
+                <h4 class="product-title">Celana Formal Wanita 👩</h4>
+                <p class="product-price">Rp 95.000 <span class="product-discount">Rp 120.000</span></p>
+                <p class="rating">★★★★☆ (4.9)</p>
+                <div class="btn-container">
+                    <button class="btn-cart" onclick="addToCart('Celana Formal Wanita 👩', 95000)">Masukkan Keranjang 🛒</button>
+                    <button class="btn-buy" onclick="buyNow('Celana Formal Wanita 👩', 95000)">Beli Sekarang! 🎉</button>
+                </div>
+            </div>
+        </div>
+        <div class="product">
+            <img src="chino pendek.jpg" alt="Celana Pendek">
+            <div class="sticker">🌴</div>
+            <div class="product-info">
+                <h4 class="product-title">Celana Pendek 🌴</h4>
+                <p class="product-price">Rp 45.000 <span class="product-discount">Rp 60.000</span></p>
+                <p class="rating">★★★★☆ (4.7)</p>
+                <div class="btn-container">
+                    <button class="btn-cart" onclick="addToCart('Celana Pendek 🌴', 45000)">Masukkan Keranjang 🛒</button>
+                    <button class="btn-buy" onclick="buyNow('Celana Pendek 🌴', 45000)">Beli Sekarang! 🎉</button>
+                </div>
+            </div>
+        </div>
+        <div class="product">
+            <img src="kulit.jpg" alt="Celana kulit">
+            <div class="sticker">🌴</div>
+            <div class="product-info">
+                <h4 class="product-title">Celana Kulit 🌴</h4>
+                <p class="product-price">Rp 300.000 <span class="product-discount">Rp 350.000</span></p>
+                <p class="rating">★★★★☆ (4.9)</p>
+                <div class="btn-container">
+                    <button class="btn-cart" onclick="addToCart('Celana Kulit 🌴', 300000)">Masukkan Keranjang 🛒</button>
+                    <button class="btn-buy" onclick="buyNow('Celana Kulit 🌴', 300000)">Beli Sekarang! 🎉</button>
+                </div>
+            </div>
+        </div>
+        <div class="product">
+            <img src="corduroy pants.jpg" alt="Corduroy pants">
+            <div class="sticker">🌴</div>
+            <div class="product-info">
+                <h4 class="product-title">Celana Korduroy pants 🌴</h4>
+                <p class="product-price">Rp 250.000 <span class="product-discount">Rp 250.000</span></p>
+                <p class="rating">★★★★☆ (4.9)</p>
+                <div class="btn-container">
+                    <button class="btn-cart" onclick="addToCart('Celana Kulit 🌴', 250000)">Masukkan Keranjang 🛒</button>
+                    <button class="btn-buy" onclick="buyNow('Celana Kulit 🌴', 250000)">Beli Sekarang! 🎉</button>
+                </div>
+            </div>
+        </div>
+        
